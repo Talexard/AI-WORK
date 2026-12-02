@@ -58,3 +58,36 @@ That's why the 2-minute clips open with a 3-second cold open and keep a headline
 - Views are lifetime totals, not adjusted for how old a video is.
 - These are correlations, not causes. Test 2–3 headline styles on your own posts.
 - Clip only content you're allowed to use, and credit the source show and Blueface.
+
+---
+
+## Livestream clips (second study: 630 videos, 2026-12-02)
+Raw tables: [`studies/blueface_streams_raw.md`](studies/blueface_streams_raw.md)
+
+**The format that wins: Blueface as a guest, putting pressure on a big streamer.**
+
+| Clip | Views |
+|---|---|
+| Blueface Forces Adin Ross to Become a Crip… | 4.4M |
+| Blueface Slaps Adin Ross After He Tries to KISS Him! | 2.7M |
+| Blueface & Chrisean Rock Get Into FIGHT On Stream.. | 2.5M |
+| Blueface & Chrisean Rock FIGHT Kai Cenat's Dad.. | 2.3M |
+| Blueface Asks Adin Ross If He Is a Crip & Makes Him Throw Up Gang Signs | 2.1M |
+| BlueFace Bullies Adin Ross & Steals His Watch! | 1.5M |
+| Blueface BabyMama Calls & Tells Him To Leave Adin Ross's Stream! | 889K |
+
+- **Titles in the form "Blueface [does something to] [streamer]"** (bullies, forces, slaps, steals, pulls up): **median 286K**, about 12× the typical stream video (25K).
+- **Crip and gang-sign bits:** median 1.4M (only 5 videos, so a small sample).
+- **Always name the streamer.** Kai Cenat titles had a median of 85K.
+- **Who posts matters.** The same moments reposted by small channels get a few thousand views (Adin-titled videos have a median of only 9K). The originals on the streamers' own channels get millions. To stand out:
+  - use a better cut (the cold open, captions and a headline),
+  - pick a moment the big channels didn't post,
+  - or get there first.
+
+### Length warning
+In the stream sample, **1–3 minute videos did the worst** (median 4K, but only 25 videos). Shorts of 60s or less did best (1.36×), and the big hits are 8–13 minute compilations on the streamers' own channels. **Test before you commit to 2 minutes.** Post the same moment as a 45–60s cut (`--target-len 50 --cold-open 2`) and as a 2-minute cut, and keep whichever holds viewers better.
+
+### Good source streams (full VODs to clip)
+- *Kai Cenat & Blueface FULL STREAM!* (Kai Cenat Live, 1h48m, 5.6M views)
+- *DDG x Blueface x Chrisean Rock FULL STREAM* (DDG Live, 2h34m)
+- *Blueface PULLED UP On Kai Cenat & DID THIS..* (Adin Live, 48m)

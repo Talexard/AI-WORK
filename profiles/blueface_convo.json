@@ -13,7 +13,7 @@
   "hook_persist": true,
   "hook_size": 56,
   "quote_format": "Blueface: \"{quote}\"",
-  "notes": "2-minute conversation clips of Blueface (interviews, podcasts, livestreams). From a study of 767 YouTube videos about him (music videos excluded): topics with the highest median views were other famous names (Drake, NLE Choppa, Crip Mac, Wack100, Soulja, Jake Paul ~2x), beef/fights/face-offs (~1.8x), prison/jail/legal (~1.8x), emotional/vulnerable moments (~1.6x) and money (~1.4x). Chrisean Rock is massively over-supplied (half of all videos) and performs only average unless it is a live confrontation or a genuinely new angle. Descriptive 'Blueface on X' / 'Blueface explains X' titles and quote titles beat question/emoji/exclamation clickbait. 'Part N' series did 3.5x. Pick self-contained stories with a clear beginning, a turn and a punchline/reveal; the viewer must understand who is talking and what about within 3 seconds. Prefer: outrageous honest statements, face-to-face tension, stories about prison, his parents/kids, beef with named rappers, money flexes, and moments where the host's reaction sells it. Avoid rambling, inside references with no setup, and anything that is just Chrisean gossip rehashed. Titles: 'Blueface on <specific thing>' or a short quote, no question marks. Hashtags: #blueface #hiphop #podcast + topic/name tags.",
+  "notes": "2-minute conversation clips of Blueface (interviews, podcasts, livestreams). From a study of 767 YouTube videos about him (music videos excluded): topics with the highest median views were other famous names (Drake, NLE Choppa, Crip Mac, Wack100, Soulja, Jake Paul ~2x), beef/fights/face-offs (~1.8x), prison/jail/legal (~1.8x), emotional/vulnerable moments (~1.6x) and money (~1.4x). Chrisean Rock is massively over-supplied (half of all videos) and performs only average unless it is a live confrontation or a genuinely new angle. Descriptive 'Blueface on X' / 'Blueface explains X' titles and quote titles beat question/emoji/exclamation clickbait. 'Part N' series did 3.5x. Pick self-contained stories with a clear beginning, a turn and a punchline/reveal; the viewer must understand who is talking and what about within 3 seconds. Prefer: outrageous honest statements, face-to-face tension, stories about prison, his parents/kids, beef with named rappers, money flexes, and moments where the host's reaction sells it. Avoid rambling, inside references with no setup, and anything that is just Chrisean gossip rehashed. Titles: 'Blueface on <specific thing>' or a short quote, no question marks. Hashtags: #blueface #hiphop #podcast + topic/name tags. LIVESTREAM CLIPS (study of 630 stream videos): the format that does numbers is Blueface as a guest dominating a big streamer: 'Blueface forces Adin Ross to become a Crip' 4.4M, 'Blueface slaps Adin Ross after he tries to kiss him' 2.7M, 'Blueface bullies Adin Ross & steals his watch' 1.5M, 'Blueface & Chrisean fight Kai Cenat's dad' 2.3M, 'Blueface & Chrisean get into fight on stream' 2.5M, 'babymama calls & tells him to leave Adin's stream' 889K. 'Blueface <does something to> <streamer>' titles had a ~12x median lift; Crip/gang-sign bits ~58x (small sample). Prioritise power-dynamic moments with the host (pressure, pranks, intimidation, awkward/sus moments, phone calls interrupting the stream, chaos with Chrisean in the room) and always name the streamer in the title.",
   "weights": {
     "chat_velocity": 0.12,
     "chat_hype": 0.08,
@@ -36,7 +36,9 @@
     "\\b(million|millions|bands|racks|bag|paid|broke|rich|net worth|lamborghini|chain|mansion)\\b": 0.7,
     "\\b(chrisean|jaidyn|girlfriend|wife|cheat(ed|ing)?|women|bitches)\\b": 0.5,
     "\\b(honestly|truth is|real talk|on (my )?crip|on bleed|no cap|cap|facts|i never told|to be honest)\\b": 0.7,
-    "\\b(cr(y|ied|ying)|tears|hurt|depressed|lost (my|everything))\\b": 0.9
+    "\\b(cr(y|ied|ying)|tears|hurt|depressed|lost (my|everything))\\b": 0.9,
+    "\\b(crip|cuz|throw (it|that) up|gang sign|sturdy|on stream|chat|your (dad|pops)|kiss|slap|watch|security|kick(ed)? (him|her|me) out|get out|phone|she('?s)? calling)\\b": 0.9,
+    "\\b(adin|kai|kai cenat|ddg|speed|ishowspeed|xqc|duke)\\b": 1.0
   },
   "chat_hype_extra": {
     "\\bblue\\b.*\\b(wild|crazy|lmao|💀)|\\bblueface\\b": 0.6,
@@ -49,9 +51,9 @@
       "Things got heated"
     ],
     "heated": [
-      "Things got heated",
-      "Blueface was NOT having it",
-      "This conversation went left"
+      "Blueface pressed him on stream",
+      "Things got heated on stream",
+      "Blueface was NOT having it"
     ],
     "confession": [
       "Blueface gets real",
@@ -63,12 +65,14 @@
       "Blueface explains what really happened"
     ],
     "funny": [
-      "Blueface had everyone dying",
-      "Blueface is a different breed"
+      "Blueface had the stream dying",
+      "Blueface is a different breed",
+      "This got awkward fast"
     ],
     "hype": [
-      "Blueface said this with his chest",
-      "Blueface on the wildest moment"
+      "Blueface took over the stream",
+      "Blueface had the whole stream shook",
+      "Blueface said this with his chest"
     ],
     "wtf": [
       "Blueface really said this",
