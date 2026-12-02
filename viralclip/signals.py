@@ -295,6 +295,13 @@ def irony_signal(words: list[dict], n: int, onset: np.ndarray, loud: np.ndarray,
     return smooth(out, 3) * 1.5
 
 
+def heated_signal(loudness: np.ndarray, speech_rate: np.ndarray | None) -> np.ndarray:
+    """Sustained loud + fast talking (an argument), not a single spike."""
+    rate = speech_rate if speech_rate is not None else np.zeros_like(loudness)
+    both = np.minimum(loudness + 0.2, 1) * 0.5 + rate * 0.5
+    return np.clip(smooth(both, 9) * 1.4 - 0.2, 0, 1)
+
+
 # ----------------------------------------------------------------- scenes
 def scene_signal(video: Path, n: int, cache: Path | None = None) -> np.ndarray:
     """Density of hard cuts / big visual changes (explosions, deaths, flashes)."""

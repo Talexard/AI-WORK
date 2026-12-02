@@ -25,6 +25,7 @@ DEFAULT_WEIGHTS = {
     "chat_laugh": 0.08,
     "self_laugh": 0.03,
     "irony": 0.0,       # enabled by profiles (e.g. unintentionally funny creators)
+    "heated": 0.0,      # sustained arguments; enabled by conversation profiles
 }
 
 # How much setup (seconds before the peak) and reaction (after) each type needs
@@ -38,6 +39,9 @@ ARCHETYPE_TIMING = {
     "hype":   (12, 5),
     "fail":   (15, 6),   # needs the confident setup line in frame
     "first_look": (14, 5),
+    "heated": (14, 6),
+    "beef": (12, 5),
+    "confession": (16, 5),
 }
 
 HOOK_TEMPLATES = {
@@ -166,7 +170,13 @@ def classify(sig: dict[str, np.ndarray], peak: int, text: str) -> tuple[str, lis
                      ("self_laugh", "he's laughing")]:
         if g(k) > 0.35:
             reasons.append(f"{label} ({g(k):.2f})")
-    if g("irony") > 0.4:
+    if g("heated") > 0.55 and re.search(r"beef|smoke|fight|disrespect|bully|wack|crip mac|diss|pull up|slap", t):
+        arch = "beef"
+    elif g("heated") > 0.55:
+        arch = "heated"
+    elif re.search(r"\b(honestly|truth is|real talk|i never told|to be honest|i was (in|locked)|prison|jail|my (mom|dad|son|kids))\b", t) and g("loudness") < 0.5:
+        arch = "confession"
+    elif g("irony") > 0.4:
         arch = "fail"
     elif FIRST_LOOK_RX.search(t) and g("loudness") < 0.6:
         arch = "first_look"
@@ -225,47 +235,92 @@ def make_hook(arch: str, quote: str, idx: int, templates: dict | None = None) ->
     return opts[idx % len(opts)]
 
 
+def pause_points(segs: list[dict], min_gap: float = 0.7) -> list[float]:
+    """Moments of silence between sentences: natural places to start/end a
+    conversation clip (a new turn or topic usually begins after one)."""
+    pts = [0.0]
+    for a, b in zip(segs, segs[1:]):
+        if b["start"] - a["end"] >= min_gap:
+            pts.append((a["end"] + b["start"]) / 2)
+    return pts
+
+
+def nearest(points: list[float], t: float, lo: float, hi: float) -> float | None:
+    cands = [p for p in points if lo <= p <= hi]
+    return min(cands, key=lambda p: abs(p - t)) if cands else None
+
+
+def conversation_window(p: int, segs: list[dict], pauses: list[float], duration: float,
+                        target: float, peak_pos: float, min_len: float, max_len: float):
+    """Long-form (1-3 min) window: the peak sits ~peak_pos of the way through
+    so there's room to build the conversation, and both ends land on pauses
+    so nobody gets cut off mid-sentence."""
+    ideal_start = max(0.0, p - target * peak_pos)
+    start = nearest(pauses, ideal_start, ideal_start - 15, min(p - 10, ideal_start + 15))
+    if start is None:
+        start = snap_start(ideal_start, segs, 8)
+    ideal_end = start + target
+    end = nearest(pauses, ideal_end, max(start + min_len, p + 4), start + max_len)
+    if end is None:
+        end = snap_end(min(duration, ideal_end), segs, 8)
+    end = min(max(end, start + min_len), start + max_len, duration)
+    return max(0.0, start), end
+
+
 def detect(sig: dict[str, np.ndarray], transcript: dict | None, words: list[dict],
            duration: float, count: int = 25, min_len: float = 15, max_len: float = 60,
            weights: dict | None = None, pool_factor: float = 2.0,
-           hook_templates: dict | None = None) -> tuple[list[Clip], np.ndarray]:
+           hook_templates: dict | None = None, target_len: float | None = None,
+           peak_pos: float = 0.6, score_smooth: int = 3) -> tuple[list[Clip], np.ndarray]:
     weights = weights or DEFAULT_WEIGHTS
     n = int(duration)
     score = combine({k: v for k, v in sig.items() if k in weights}, weights)
+    if score_smooth > 3:
+        # long clips: reward stretches that stay interesting, not one spike
+        score = 0.5 * score + 0.5 * smooth(score, score_smooth) * 1.6
     segs = _segments(transcript)
+    pauses = pause_points(segs)
     db = sig.get("db")
+    long_mode = bool(target_len)
 
     # pool of peaks: more than we need so overlap removal still leaves `count`
     min_gap = int(max(12, min(40, duration / max(count * 3, 1))))
+    if long_mode:
+        min_gap = int(max(min_gap, target_len * 0.6))
     peaks = find_peaks(score, min_gap, int(count * pool_factor) + 10)
 
     clips: list[Clip] = []
     for p in peaks:
         rough = text_between(words, p - 10, p + 6)
         arch, reasons = classify(sig, p, rough)
-        pre, post = ARCHETYPE_TIMING[arch]
-        start = max(0.0, p - pre)
-        end = float(reaction_end(db, p, post))
-        start, end = snap_start(start, segs), snap_end(end, segs)
-        if end - start < min_len:  # grow mostly backwards: more setup
-            need = min_len - (end - start)
-            start = max(0.0, start - need * 0.7)
-            end = min(duration, end + need * 0.3)
-            if end - start < min_len:
-                start = max(0.0, end - min_len)
-        if end - start > max_len:
-            start = end - max_len
-        end = min(end, duration)
+        if long_mode:
+            start, end = conversation_window(p, segs, pauses, duration, target_len,
+                                             peak_pos, min_len, max_len)
+        else:
+            pre, post = ARCHETYPE_TIMING[arch]
+            start = max(0.0, p - pre)
+            end = float(reaction_end(db, p, post))
+            start, end = snap_start(start, segs), snap_end(end, segs)
+            if end - start < min_len:  # grow mostly backwards: more setup
+                need = min_len - (end - start)
+                start = max(0.0, start - need * 0.7)
+                end = min(duration, end + need * 0.3)
+                if end - start < min_len:
+                    start = max(0.0, end - min_len)
+            if end - start > max_len:
+                start = end - max_len
+            end = min(end, duration)
         seg_score = float(np.mean(score[int(start):max(int(start) + 1, int(end))]))
         peak_score = float(score[p])
+        w_peak = 0.5 if long_mode else 0.75
         clips.append(Clip(
             start=round(start, 2), end=round(end, 2), peak=float(p),
-            score=round(0.75 * peak_score + 0.25 * seg_score, 4), archetype=arch,
+            score=round(w_peak * peak_score + (1 - w_peak) * seg_score, 4), archetype=arch,
             reasons=reasons, transcript=text_between(words, start, end),
             signals={k: round(float(v[p]), 3) for k, v in sig.items()
                      if k != "db" and len(v) > p}))
 
-    clips = dedupe(clips)
+    clips = dedupe(clips, 0.15 if long_mode else 0.3)
     clips.sort(key=lambda c: c.score, reverse=True)
     for i, c in enumerate(clips):
         c.quote = pick_quote(segs, c.peak, sig.get("speech_hype"))

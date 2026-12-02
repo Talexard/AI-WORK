@@ -67,6 +67,20 @@ Copy the file to make a profile for another creator.
 python -m viralclip "URL" -n 30 --profile profiles/dashie_gta6.json
 ```
 
+### 2-minute conversation clips (podcasts, interviews, streams)
+```bash
+python -m viralclip "URL" -n 10 --profile profiles/blueface_convo.json
+# or any creator: --target-len 120 --cold-open 3 --headline
+```
+Clips end on pauses so nobody is cut off. Each opens with 3s of the payoff, then plays the build-up, and a headline stays on screen. Background: [`docs/BLUEFACE_PLAYBOOK.md`](docs/BLUEFACE_PLAYBOOK.md).
+
+### Study what does numbers
+```bash
+python -m viralclip.study "ytsearch150:blueface" "ytsearch100:blueface podcast" -o study_blueface
+python -m viralclip.study "https://www.youtube.com/@SomeClipChannel/shorts" --limit 300 -o study_channel
+```
+Pulls view counts only (no video downloads), then ranks topics, title styles, title words, lengths and channels by how many more views they get than the typical video. It works from this cloud server too.
+
 ### Output (`-o` folder)
 - `01_rage_he-completely-lost-it.mp4`, … : ranked 1080×1920 clips with captions, the hook and normalised loudness
 - `clips.csv` / `clips.json` : timestamps, score, clip type, hook, why it was picked, and a YouTube link to each moment (plus title and hashtags with `--ai`)

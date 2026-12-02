@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from . import signals as S
-from .detect import DEFAULT_WEIGHTS, detect
+from .detect import DEFAULT_WEIGHTS, detect, make_hook
 from .fetch import fetch
 from .render import render, slug
 from .transcribe import all_words, find_youtube_captions, from_youtube_json3, transcribe
@@ -31,8 +31,14 @@ def main(argv=None):
     ap.add_argument("source", help="YouTube URL or local video file")
     ap.add_argument("-o", "--out", default="clips_out", help="output folder")
     ap.add_argument("-n", "--count", type=int, default=25, help="clips to make (default 25)")
-    ap.add_argument("--min-len", type=float, default=15)
-    ap.add_argument("--max-len", type=float, default=60)
+    ap.add_argument("--min-len", type=float, default=None, help="default 15 (or profile)")
+    ap.add_argument("--max-len", type=float, default=None, help="default 60 (or profile)")
+    ap.add_argument("--target-len", type=float, default=None,
+                    help="conversation mode: aim for clips this long (e.g. 120)")
+    ap.add_argument("--cold-open", type=float, default=None,
+                    help="open with N seconds of the payoff, then play the build-up")
+    ap.add_argument("--headline", action="store_true",
+                    help="keep the hook on screen for the whole clip (podcast style)")
     ap.add_argument("--chat", help="chat log for local files (yt-dlp live_chat.json, "
                                    "TwitchDownloader JSON, or 'seconds,text' CSV)")
     ap.add_argument("--chat-lag", type=float, default=6.0, help="seconds chat lags the moment")
@@ -63,6 +69,11 @@ def main(argv=None):
             a.layout = prof["layout"]
         if "zoom" in prof and "--zoom" not in (argv or __import__("sys").argv):
             a.zoom = prof["zoom"]
+    a.target_len = a.target_len or prof.get("target_len")
+    a.min_len = a.min_len or prof.get("min_len") or (a.target_len * 0.75 if a.target_len else 15)
+    a.max_len = a.max_len or prof.get("max_len") or (a.target_len * 1.25 if a.target_len else 60)
+    a.cold_open = a.cold_open if a.cold_open is not None else prof.get("cold_open", 0)
+    a.headline = a.headline or prof.get("hook_persist", False)
 
     out = Path(a.out)
     work = out / "_work"
@@ -102,6 +113,7 @@ def main(argv=None):
         sig["irony"] = S.irony_signal(words, n, sig["onset"], sig["loudness"],
                                       prof.get("irony_setup"), prof.get("irony_payoff"))
         used.append("confident→fail")
+        sig["heated"] = S.heated_signal(sig["loudness"], sig.get("speech_rate"))
     if a.scenes:
         sig["scenes"] = S.scene_signal(src.video, n, work / "scenes.npy")
         used.append("scenes")
@@ -114,7 +126,9 @@ def main(argv=None):
         weights.update(json.loads(a.weights))
     clips, score = detect(sig, transcript, words, src.duration, a.count, a.min_len,
                           a.max_len, weights, pool_factor=2.0 if a.ai else 1.3,
-                          hook_templates=prof.get("hooks"))
+                          hook_templates=prof.get("hooks"), target_len=a.target_len,
+                          peak_pos=prof.get("peak_pos", 0.6),
+                          score_smooth=prof.get("score_smooth", 15 if a.target_len else 3))
     if a.ai and clips:
         from .llm import rerank
         pool = clips[: max(a.count + 15, int(a.count * 1.8))]
@@ -122,6 +136,15 @@ def main(argv=None):
         clips = rerank(pool, src.title, src.uploader or prof.get("creator", ""), a.game,
                        notes=prof.get("notes", ""))
     clips = clips[: a.count]
+    qf = prof.get("quote_format")
+    if qf:
+        for i, c in enumerate(clips):
+            if c.hook.startswith('"') and c.llm is None:
+                q = c.hook.strip('"')
+                if len(q.split()) >= 4:  # fragments like "I was in" read badly
+                    c.hook = qf.format(quote=q.capitalize())
+                else:
+                    c.hook = make_hook(c.archetype, "", i + 1, prof.get("hooks"))
     clips.sort(key=lambda c: c.score, reverse=True)
     if len(clips) < a.count:
         print(f"      note: only {len(clips)} distinct moments found "
@@ -137,7 +160,8 @@ def main(argv=None):
         name = f"{rank:02d}_{c.archetype}_{slug(c.hook or c.quote)}.mp4"
         if not a.dry_run:
             render(src.video, c, words, out / name, a.layout, a.zoom, facecam, a.font,
-                   not a.no_captions)
+                   not a.no_captions, cold_open=a.cold_open, hook_persist=a.headline,
+                   hook_size=prof.get("hook_size", 58 if a.headline else 70))
         d = c.to_dict()
         d.update(rank=rank, file=name, start_hms=hms(c.start), end_hms=hms(c.end))
         if src.url and "youtu" in src.url:
