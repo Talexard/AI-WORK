@@ -59,6 +59,8 @@ def main(argv=None):
     ap.add_argument("--no-captions", action="store_true")
     ap.add_argument("--dry-run", action="store_true", help="find clips but don't render")
     ap.add_argument("--weights", help='JSON to override signal weights, e.g. \'{"loudness":0.3}\'')
+    ap.add_argument("--work", help="cache folder for the download/transcript; share it between "
+                                   "runs of the same video to skip re-downloading")
     ap.add_argument("--profile", help="creator/game profile JSON (e.g. profiles/dashie_gta6.json)")
     a = ap.parse_args(argv)
     prof = json.loads(Path(a.profile).read_text(encoding="utf-8")) if a.profile else {}
@@ -76,7 +78,7 @@ def main(argv=None):
     a.headline = a.headline or prof.get("hook_persist", False)
 
     out = Path(a.out)
-    work = out / "_work"
+    work = Path(a.work) if a.work else out / "_work"
     t0 = time.time()
 
     print("[1/5] Fetching source…")
