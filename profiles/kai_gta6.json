@@ -1,0 +1,72 @@
+{
+  "name": "Kai Cenat - GTA 6 (TikTok)",
+  "creator": "Kai Cenat",
+  "game": "GTA 6",
+  "layout": "blur",
+  "zoom": 1.0,
+  "min_len": 18,
+  "max_len": 50,
+  "notes": "Kai Cenat playing GTA 6. Kai is loud and theatrical: his biggest moments are explosive screaming reactions, running around his room, arguing with NPCs or his friends, getting chased by cops, and deadpan disbelief. Best TikTok clips: a clear 1-2s setup (what he's trying to do), then his over-the-top reaction. Source is often an already-edited highlight upload, so moments are dense: pick the ones that make sense with zero context. Titles that do numbers on his channel are short, plain and trail off with '..' (e.g. 'Kai Cenat's First Time DRIVING..'). Hashtags: #kaicenat #gta6 #gtavi #gaming #twitch.",
+  "weights": {
+    "chat_velocity": 0.14,
+    "chat_hype": 0.08,
+    "chat_laugh": 0.08,
+    "heatmap": 0.22,
+    "loudness": 0.18,
+    "onset": 0.1,
+    "speech_hype": 0.12,
+    "speech_rate": 0.02,
+    "self_laugh": 0.02,
+    "irony": 0.04,
+    "heated": 0.0,
+    "scenes": 0.0
+  },
+  "speech_hype_extra": {
+    "\\b(cops?|police|wanted|five stars?|5 stars?|swat|helicopter)\\b": 0.6,
+    "\\b(lucia|jason|vice city|leonida|gator|alligator|florida man)\\b": 0.5,
+    "\\b(sir|ma'?am|excuse me|bro what are you doing|why (is|are) (he|she|they|you))\\b": 0.7,
+    "\\b(my car|i crashed|where am i|i'?m lost|how do i)\\b": 0.6,
+    "\\b(what is (this|that|he doing)|that'?s (crazy|wild)|bruh)\\b": 0.6,
+    "\\b(chat|bro+|bruh|nah+|ain'?t no way|on god|w+ chat|l+ chat|rizz|sturdy|fanum|duke|ray)\\b": 0.7,
+    "\\b(heist|bank|vault|money|cash|robbery|getaway|chopper|swat)\\b": 0.8
+  },
+  "chat_hype_extra": {
+    "\\bdashie\\b.*\\b(lol|lmao|💀)|\\bclassic dashie\\b|\\bdash\\b": 1.0,
+    "\\bbro\\b|\\bnah+\\b|\\bhe'?s (so )?(bad|cooked|done)\\b|\\bcooked\\b": 0.8,
+    "\\bgta\\b|\\bwanted\\b|\\bcops\\b": 0.4
+  },
+  "hooks": {
+    "fail": [
+      "Kai Cenat thought he had it..",
+      "This heist went wrong.."
+    ],
+    "funny": [
+      "Kai Cenat can't stop laughing..",
+      "Kai Cenat lost it.."
+    ],
+    "rage": [
+      "Kai Cenat completely lost it..",
+      "GTA 6 broke Kai Cenat.."
+    ],
+    "scare": [
+      "Kai Cenat was NOT ready..",
+      "Kai Cenat jumped out his seat.."
+    ],
+    "clutch": [
+      "Kai Cenat pulled it off..",
+      "The craziest getaway in GTA 6.."
+    ],
+    "hype": [
+      "The BIGGEST heist in GTA 6..",
+      "Kai Cenat in GTA 6 is crazy.."
+    ],
+    "wtf": [
+      "Only in GTA 6..",
+      "Kai Cenat can't believe this.."
+    ],
+    "first_look": [
+      "Kai Cenat sees GTA 6 for the first time..",
+      "GTA 6 is actually insane.."
+    ]
+  }
+}
